@@ -193,9 +193,7 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
       const task = pdfjsLib.getDocument({
         data: buf,
-        standardFontDataUrl: 'vendor/standard_fonts/',
-        cMapUrl: 'vendor/cmaps/',
-        cMapPacked: true
+        standardFontDataUrl: 'vendor/standard_fonts/'
       });
       pdf = await task.promise;
 
