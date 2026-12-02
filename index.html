@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f6feb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+
+  <!-- iOS 主屏幕安装相关 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="英文阅读" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <title>英文阅读 · 边读边查</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__logo">Aa</span>
+      <div class="topbar__titles">
+        <h1 class="topbar__title">英文阅读</h1>
+        <p class="topbar__subtitle">边读边查 · 点选即译</p>
+      </div>
+    </div>
+    <div class="topbar__actions">
+      <button id="btn-wordbook" class="topbar__btn" title="生词本" aria-label="生词本">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </button>
+      <button id="btn-import" class="topbar__btn topbar__btn--primary">导入 PDF</button>
+    </div>
+  </header>
+
+  <!-- PDF 阅读区 -->
+  <main id="viewer" class="viewer" aria-label="PDF 阅读区"></main>
+
+  <!-- 空状态 -->
+  <section id="empty" class="empty">
+    <div class="empty__card">
+      <div class="empty__icon">Aa</div>
+      <h2 class="empty__title">导入一篇英文文章</h2>
+      <p class="empty__desc">选中 PDF 后即可开始阅读。<br />长按任意单词，即可查看发音与中文释义。</p>
+      <button id="btn-import-empty" class="btn-primary">选择 PDF 文件</button>
+      <p class="empty__hint">支持 iPhone / iPad · 完全离线</p>
+    </div>
+  </section>
+
+  <!-- 加载进度 -->
+  <div id="progress" class="progress" hidden>
+    <div class="progress__box">
+      <div class="spinner"></div>
+      <p id="progress-text" class="progress__text">正在解析 PDF…</p>
+    </div>
+  </div>
+
+  <!-- 单词弹窗 -->
+  <div id="popup" class="popup" hidden>
+    <div class="popup__card">
+      <div class="popup__head">
+        <div class="popup__word" id="popup-word">word</div>
+        <button id="popup-speak" class="popup__speak" title="朗读" aria-label="朗读单词">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button id="popup-close" class="popup__close" title="关闭" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="popup__phonetic" id="popup-phonetic">/ˈwɜːrd/</div>
+      <div class="popup__meaning" id="popup-meaning">n. 单词；言语</div>
+      <div class="popup__foot">
+        <button id="popup-star" class="popup__star" title="加入生词本" aria-label="加入生词本">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span id="popup-star-text">收藏</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 生词本面板 -->
+  <aside id="wordbook" class="wordbook" hidden>
+    <div class="wordbook__backdrop"></div>
+    <div class="wordbook__sheet">
+      <div class="wordbook__head">
+        <h2 class="wordbook__title">生词本</h2>
+        <button id="wordbook-close" class="popup__close" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="wordbook__list" id="wordbook-list"></div>
+    </div>
+  </aside>
+
+  <!-- 隐藏的文件输入 -->
+  <input type="file" id="file-input" accept="application/pdf,.pdf" hidden />
+
+  <script src="vendor/pdf.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
